@@ -2,6 +2,9 @@
 const uiLang = document.documentElement?.lang || 'zh-CN';
 const isJapanese = uiLang === 'ja';
 const japaneseLabels = {
+  "原创模拟卷": "オリジナル模試",
+  "答案解析": "解説",
+  "参考作答": "解答例",
   "本地英语语音不可用": "端末の英語音声を利用できません",
   "浏览器存储不可用": "ブラウザに保存できません",
   "浏览器无法录音": "このブラウザでは録音できません",
@@ -99,7 +102,7 @@ function pageLabel(number) {
 if (isJapanese) {
   for (const set of bank.sets) {
     set.group = tr(set.group);
-    set.title = set.title.replace(/学生版|教师版|示例卷|第 *[0-9]+ *套/g,
+    set.title = set.title.replace(/学生版|教师版|示例卷|原创模拟卷|第 *[0-9]+ *套/g,
       label => label.startsWith('第') ? '第' + label.match(/[0-9]+/)[0] + '回' : tr(label));
     for (const module of set.listening) {
       for (const group of module.groups) group.kind = tr(group.kind);

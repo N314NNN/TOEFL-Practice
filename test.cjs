@@ -14,9 +14,11 @@ const env = {
 };
 vm.runInNewContext(scripts.join("\n")+`
   assert.ok(app.innerHTML.includes(isJapanese?'模擬テスト':'套题练习'));
-  assert.ok(app.innerHTML.includes(isJapanese?'サンプル問題':'示例卷'));
+  assert.ok(app.innerHTML.includes(isJapanese?'オリジナル模試':'原创模拟卷'));
   assert.equal(types.length,12);
-  assert.equal(qs.size,24);
+  assert.equal(qs.size,97);
+  assert.equal(units.length,54);
+  for(const [key,n] of Object.entries({S1R:40,S1L:34,S1W:12,S1S:11})){assert.equal(total(lists.get(key)).sum,n)}
   for(const tab of Object.keys(names)){
     directory(tab);
     assert.ok(!app.innerHTML.includes('undefined'));
@@ -34,7 +36,18 @@ vm.runInNewContext(scripts.join("\n")+`
       if(q.grading==='manual'){assert.equal(grade(q,''),null);continue}
       if(q.choices) assert.ok(q.choices[q.answer]);
       if(q.length) assert.equal(q.answer.length,q.length);
-      const v=q.tiles?q.order.map(word=>q.tiles.indexOf(word)):q.answer;
+      const used=new Set();
+      const v=q.tiles?q.order.map(word=>{
+        const i=q.tiles.findIndex((w,i)=>!used.has(i)&&w===word);used.add(i);return i;
+      }):q.answer;
+      const notes=reviewNotes([q]);
+      assert.ok(notes.includes(isJapanese?'解説':'答案解析'));
+      assert.ok(notes.includes(esc(isJapanese?q.explanation_ja:q.explanation_zh)));
+      if(q.choices){
+        const paper=choices({...ctx,items:[q]});
+        assert.ok(!paper.includes('class="notes"'));
+        assert.ok(choices({...ctx,items:[q],locked:true}).includes(notes));
+      }
       assert.equal(grade(q,v),true);
       assert.equal(grade(q,''),false);
       answers[q.uid]=v;
@@ -42,13 +55,13 @@ vm.runInNewContext(scripts.join("\n")+`
     mark(u,u.items);
     assert.ok(done(u));
   }
-  assert.equal(total(units).right,20);
+  assert.equal(total(units).right,84);
   const first=units[0],q=first.items[0];
   startOver([q]);answers[q.uid]='xxx';mark(first,[q]);
   assert.equal(mistakes(first).length,1);
   startOver([q]);answers[q.uid]=q.answer;mark(first,[q]);
   assert.equal(mistakes(first).length,0);
   assert.equal(JSON.parse(localStorage.getItem(storageKey)).results[q.uid],true);
-  console.log(uiLang,'PASS: original sample, all task types, grading, retries and persistence');
+  console.log(uiLang,'PASS: mock test, all task types, grading, retries and persistence');
 `,env);
 }

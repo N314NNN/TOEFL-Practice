@@ -207,3 +207,11 @@ body:has(dialog[open]){overflow:hidden}
   :lang(ja) .test{flex-direction:row;align-items:baseline;gap:8px;padding:7px 0 2px}
   :lang(ja) footer{font-size:14px;flex-wrap:wrap}
 }
+.notes{max-width:740px;margin:1.6em auto 0;line-height:1.75;font-size:17px}
+.question .notes{margin-top:.8em}
+.notes p{margin-top:.75em;white-space:pre-line}
+.notes p[lang="en"]{font-size:1.12em}
+.notes b{font-weight:700}
+.notes summary{color:var(--muted)}
+.notes[open] summary{color:var(--ink)}
+

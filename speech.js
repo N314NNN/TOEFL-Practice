@@ -25,9 +25,15 @@ function mountSpeech({u,items}){
     error.textContent=tr('本地英语语音不可用');
     if(!$('.script'))box.insertAdjacentHTML('afterend',scriptBox(text));
   }
-  function read(){
+  function read(waitForVoices=true){
     if(!engine||!window.SpeechSynthesisUtterance)return failed();
-    const voices=engine.getVoices().filter(v=>v.localService&&/^en[-_]/i.test(v.lang));
+    const voices=engine.getVoices().filter(v=>v.localService&&/^en[-_]/i.test(v.lang))
+      .sort((a,b)=>Number(/^en[-_]US/i.test(b.lang))-Number(/^en[-_]US/i.test(a.lang)));
+    if(!voices.length&&waitForVoices){
+      const pending=++run;
+      setTimeout(()=>{if(pending===run&&box.isConnected)read(false)},450);
+      return;
+    }
     if(!voices.length)return failed();
     error.textContent='';
     $$('audio,video').forEach(m=>m.pause());
@@ -35,13 +41,19 @@ function mountSpeech({u,items}){
     playing=true;
     button.innerHTML=icon('pause',21);
     button.setAttribute('aria-label',tr('停止朗读'));
-    const parts=text.split(/\n+/).filter(s=>s.trim());
+    // Short utterances also work on engines that stop after a long paragraph.
+    const parts=text.split(/\n+/).filter(s=>s.trim()).flatMap(s=>{
+      const second=/^Man:/i.test(s);
+      const line=s.replace(/^(Man|Woman|Speaker \d|Professor|Student):\s*/i,'');
+      return line.split(/(?<=[.!?])\s+(?=[A-Z])/).map(chunk=>({line:chunk,second}));
+    });
     function speak(i){
       if(run!==session)return;
       if(i===parts.length)return done();
-      const s=parts[i],line=s.replace(/^(Man|Woman|Speaker \d|Professor|Student):\s*/i,'');
+      const {line,second}=parts[i];
       const utterance=new SpeechSynthesisUtterance(line);
-      utterance.voice=voices[/^Man:/i.test(s)&&voices.length>1?1:0];
+      utterance.voice=voices[second&&voices.length>1?1:0];
+      if(voices.length===1&&second)utterance.pitch=.9;
       utterance.lang=utterance.voice.lang;
       utterance.rate=rate;
       utterance.onend=()=>speak(i+1);

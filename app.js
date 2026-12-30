@@ -128,6 +128,7 @@ function showUnit(key,list,u,items,h=null,fresh=false){
   if(u.kind==='build')content=heading(u.task)+'<div id="tiles"></div>'+(locked?`<div class="answerkey ${tone(scores[q.uid])}">${symbol(scores[q.uid])}<span>${esc(q.key)}</span></div>`:'');
   if(q.minutes)content=essay(selected);
   if(u.part==='S')content=speaking(selected);
+  if(locked && u.kind!=='passage' && u.part!=='L')content+=reviewNotes(items);
   const footer=navBar(selected,back);
   app.innerHTML=`<article class="sheet ${u.kind}">${top}<div class="exercise" lang="en">${content}</div>${footer}</article>`;
   if(u.kind==='build')Sentence.attach($('#tiles'),q,val[q.uid]||[],locked,v=>update(q.uid,v));
@@ -140,6 +141,7 @@ function showUnit(key,list,u,items,h=null,fresh=false){
         active.locked=true;
         const bar=$('footer');bar.outerHTML=navBar(active,back);
         if(!$('.script'))$('.speakingTask').insertAdjacentHTML('beforeend',scriptBox(q.text,'speechText'));
+        if(!$('.notes'))$('.exercise').insertAdjacentHTML('beforeend',reviewNotes([q]));
       }
     },u.kind==='interview'?45:0,val[q.uid],!!h);
   }
@@ -216,6 +218,16 @@ function passage(g){
   });
   return `<section class="source">${heading(g.title)}${lead}</section>`;
 }
+function reviewNotes(items){
+  const body=join(items,q=>{
+    const note=q.explanation || (isJapanese?q.explanation_ja:q.explanation_zh);
+    if(q.sample)return '<p lang="en">'+esc(q.sample)+'</p>';
+    if(!note)return '';
+    const mark=q.prefix?q.prefix+q.answer:q.answer;
+    return '<p>'+(mark?'<b lang="en">'+number(q)+'. '+esc(mark)+'</b>　':'')+esc(note)+'</p>';
+  });
+  return body?'<details class="notes" lang="'+uiLang+'"><summary>'+tr(items[0].sample?'参考作答':'答案解析')+' '+icon('down',14)+'</summary>'+body+'</details>':'';
+}
 function choices({items,u,val,locked,scores}){
   return join(items,q=>{
     const prompt=u.kind==='response'?'':esc(q.prompt);
@@ -224,7 +236,7 @@ function choices({items,u,val,locked,scores}){
       const c=correct?'right':on&&locked?'wrong':on?'selected':'';
       return `<label class="option ${c}"><input type="radio" name="${q.uid}" value="${key}" ${on?'checked':''} ${locked?'disabled':''}><span class="letter">${key}</span><span>${esc(text)}</span>${correct?icon('check',16):on&&locked?icon('cross',16):''}</label>`;
     });
-    return `<section class="question">${prompt?`<h3><span>${q.id}.</span><span>${prompt}</span></h3>`:''}${alternatives}</section>`;
+    return `<section class="question">${prompt?`<h3><span>${q.id}.</span><span>${prompt}</span></h3>`:''}${alternatives}${locked?reviewNotes([q]):''}</section>`;
   });
 }
 function scriptBox(t,id='transcript'){
