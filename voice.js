@@ -59,10 +59,10 @@ const Voice = (() => {
     detach();
     css();
     container.innerHTML =
-      '<div class="voice-line"><button type="button" class="primary">录音</button>' +
+      '<div class="voice-line"><button type="button" class="primary">' + tr('录音') + '</button>' +
       '<time></time><output role="status"></output></div>' +
-      '<div class="voice-clip" hidden><audio controls preload="metadata" aria-label="我的录音"></audio>' +
-      '<a aria-label="下载录音"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" ' +
+      '<div class="voice-clip" hidden><audio controls preload="metadata" aria-label="' + tr('我的录音') + '"></audio>' +
+      '<a aria-label="' + tr('下载录音') + '"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></div>';
     const get = tag => container.querySelector(tag);
     const button = get('button'), time = get('time'), status = get('output');
@@ -91,11 +91,11 @@ const Voice = (() => {
       link.download = uid + (/mp4/i.test(blob.type) ? '.m4a' : /ogg/i.test(blob.type) ? '.ogg' : '.webm');
       player.src = link.href = url;
       clip.hidden = busy;
-      if (!busy) button.textContent = '重录';
+      if (!busy) button.textContent = tr('重录');
     }
     function reset(error) {
       busy = button.disabled = false;
-      button.textContent = url ? '重录' : '录音';
+      button.textContent = url ? tr('重录') : tr('录音');
       clip.hidden = !url;
       status.textContent = error || '';
     }
@@ -113,7 +113,7 @@ const Voice = (() => {
     async function record() {
       if (busy || !active()) return;
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        status.textContent = '浏览器无法录音';
+        status.textContent = tr('浏览器无法录音');
         return;
       }
       status.textContent = '';
@@ -133,7 +133,7 @@ const Voice = (() => {
         rec.onstop = () => {
           release(stream);
           recorder = null;
-          if (failed || !parts.length) { reset('录音失败'); return; }
+          if (failed || !parts.length) { reset(tr('录音失败')); return; }
           const blob = new Blob(parts, { type: parts[0].type || rec.mimeType });
           // Keep a playable copy even when private browsing disallows storage.
           const clipId = uid + '-' + Date.now();
@@ -141,7 +141,7 @@ const Voice = (() => {
           reset();
           if (current?.uid === uid && !readOnly) preview(blob);
           store(clipId, blob).then(()=>clips.delete(clipId)).catch(() => {
-            if (active() && clips.get(clipId) === blob) status.textContent = '录音仅本次可用';
+            if (active() && clips.get(clipId) === blob) status.textContent = tr('录音仅本次可用');
           });
           if (onSaved) onSaved(uid,clipId);
         };
@@ -149,7 +149,7 @@ const Voice = (() => {
         started = performance.now();
         show(limit);
         button.disabled = false;
-        button.textContent = '停止';
+        button.textContent = tr('停止');
         timer = setInterval(() => {
           const elapsed = Math.floor((performance.now() - started) / 1000);
           show(limit ? Math.max(0, limit - elapsed) : elapsed);
@@ -158,8 +158,8 @@ const Voice = (() => {
       } catch (err) {
         release(stream);
         recorder = null;
-        reset(err.name === 'NotAllowedError' ? '麦克风未授权' :
-          err.name === 'NotFoundError' ? '未找到麦克风' : '无法启动录音');
+        reset(err.name === 'NotAllowedError' ? tr('麦克风未授权') :
+          err.name === 'NotFoundError' ? tr('未找到麦克风') : tr('无法启动录音'));
       }
     }
     show(limit);
@@ -169,9 +169,9 @@ const Voice = (() => {
     else store(previousId).then(blob => {
       if (url || busy || !active()) return;
       if (blob) preview(blob);
-      else status.textContent='未找到录音';
+      else status.textContent=tr('未找到录音');
     }).catch(() => {
-      if (active() && !busy && !url) status.textContent = '录音存储不可用';
+      if (active() && !busy && !url) status.textContent = tr('录音存储不可用');
     });
   }
 

@@ -6,9 +6,14 @@ ETS が公開している TOEFL iBT の練習問題を、標準的な出題形�
 
 [下载 / ダウンロード](https://github.com/N314NNN/TOEFL-Practice/releases/latest)
 
+| 界面 / 表示言語 | 离线包 / 配布版 | 源码 / ソース版 |
+| --- | --- | --- |
+| 中文 | `TOEFL-Practice.html` | `index.html` |
+| 日本語 | `TOEFL-Practice-ja.html` | `index-ja.html` |
+
 ## 中文
 
-解压后双击 `TOEFL-Practice.html`。也可下载本仓库的源代码，直接打开 `index.html`。界面为中文，题目为英文。
+下载 `TOEFL-Practice-v1.1.zip`，解压后按上表打开对应的 HTML 文件。试题保留英文。
 
 - 阅读支持在文章里补词、对照原文答题和提交后核对答案。
 - 听力可播放本地录音。示例卷使用设备上的英语语音朗读。
@@ -20,13 +25,13 @@ ETS が公開している TOEFL iBT の練習問題を、標準的な出題形�
 
 ### 使用自己的题库
 
-公开版不含 ETS 原题、答案、PDF 或音视频。请自行从 [ETS 官网](https://www.ets.org/toefl/test-takers/ibt/prepare.html) 获取有权使用的材料。将题目整理为与 `bank.js` 中对象结构相同的 JSON，去掉开头的 `const bank =` 和结尾的分号。音视频和 PDF 路径相对于 JSON 文件所在目录。原始 PDF 需要先整理成结构化数据。
+公开版不含 ETS 原题、答案、PDF 或音视频。请自行从 [ETS 官网](https://www.ets.org/toefl/test-takers/ibt/prepare.html) 获取有权使用的材料。将题目整理为与 `bank.js` 中对象结构相同的 JSON，去掉开头的 `const bank =` 和结尾的分号。音视频和 PDF 路径相对于 JSON 文件所在目录。原始 PDF 需要先整理成结构化数据。使用浏览器支持的音频格式，例如 MP3。
 
 用 Python 3.9 或更高版本在源码目录运行下面的命令。自用网页应保存在仓库外。网页会引用本地音视频和 PDF，移动这些材料后需重新生成。
 
 ## 日本語
 
-ZIP ファイルを展開し、`TOEFL-Practice.html` をダブルクリックします。ソースコードから使う場合は `index.html` を開きます。画面は中国語、問題は英語です。
+`TOEFL-Practice-v1.1.zip` を展開して、`TOEFL-Practice-ja.html` をダブルクリックしてください。ソースコードから使う場合は `index-ja.html` を開きます。操作画面は日本語、問題は英語です。
 
 - リーディングでは単語の穴埋めや、本文を見ながら解く選択問題に取り組めます。
 - リスニングでは手元の録音を再生できます。サンプル問題は端末の英語音声で読み上げます。
@@ -38,18 +43,20 @@ ZIP ファイルを展開し、`TOEFL-Practice.html` をダブルクリックし
 
 ### 手元の問題を使う
 
-ETS の問題・解答・PDF・音声・動画は配布物に含まれません。[ETS 公式サイト](https://www.ets.org/toefl/test-takers/ibt/prepare.html) などから利用できる教材を入手し、`bank.js` のオブジェクトと同じ構造の JSON に整形してください。先頭の `const bank =` と末尾のセミコロンは不要です。音声、動画、PDF は JSON ファイルからの相対パスで指定します。PDF の直接読み込みには対応していません。
+ETS の問題・解答・PDF・音声・動画は配布物に含まれません。[ETS 公式サイト](https://www.ets.org/toefl/test-takers/ibt/prepare.html) などから利用できる教材を入手し、`bank.js` のオブジェクトと同じ構造の JSON に整形してください。先頭の `const bank =` と末尾のセミコロンは不要です。音声、動画、PDF は JSON ファイルからの相対パスで指定します。PDF の直接読み込みには対応していません。音声は MP3 などブラウザが再生できる形式で用意してください。
 
 Python 3.9 以上でソースコードのディレクトリから以下を実行し、個人用 HTML をリポジトリの外に保存してください。参照先のファイルを移動した場合は再生成してください。
 
 ```sh
 python3 build.py --bank ../practice/questions.json --out ../practice/practice.html
+python3 build.py --lang ja --bank ../practice/questions.json --out ../practice/practice-ja.html
 ```
 
 ## 构建与测试 / ビルドとテスト
 
 ```sh
 python3 build.py
+python3 build.py --lang ja
 node test.cjs
 ```
 

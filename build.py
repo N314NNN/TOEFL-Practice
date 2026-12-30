@@ -32,6 +32,13 @@ def prepare_bank(path, output):
                 rebase(item)
         if isinstance(obj, dict):
             for key, value in obj.items():
+                if key == "uid" and not re.fullmatch(r"[ST][0-9]+-(?:[RL][0-9]+|[SW])-[0-9]{2}", value):
+                    raise ValueError("Invalid question UID")
+                if key in ("id", "page", "module", "length") and type(value) is not int:
+                    if key != "id" or not re.fullmatch(r"[ST][0-9]+", str(value)):
+                        raise ValueError("Invalid field: " + key)
+                if key == "choices" and not set(value).issubset({"A", "B", "C", "D"}):
+                    raise ValueError("Use A to D for choice keys")
                 if key in ("media", "pdf", "directions"):
                     obj[key] = [relative(v) for v in value] if isinstance(value, list) else relative(value)
                 else:
@@ -44,8 +51,8 @@ def prepare_bank(path, output):
     return "const bank = " + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + ";"
 
 
-def build(output, bank=None):
-    page = read("index.html")
+def build(output, bank=None, lang="zh-CN"):
+    page = read("index-ja.html" if lang == "ja" else "index.html")
     page = page.replace("script-src 'self' file:", "script-src 'unsafe-inline'")
     for css in re.findall(r'<link rel="stylesheet" href="([^"]+)">', page):
         page = page.replace(f'<link rel="stylesheet" href="{css}">', "<style>\n" + read(css) + "</style>")
@@ -58,13 +65,15 @@ def build(output, bank=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lang", choices=("zh-CN", "ja"), default="zh-CN")
     parser.add_argument("--bank", type=Path, help="Local JSON bank matching the example in bank.js")
-    parser.add_argument("--out", type=Path, default=ROOT / "dist" / "TOEFL-Practice.html")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    target = args.out.resolve()
-    if target.suffix.lower() != ".html" or target == ROOT / "index.html":
+    name = "TOEFL-Practice-ja.html" if args.lang == "ja" else "TOEFL-Practice.html"
+    target = (args.out or ROOT / "dist" / name).resolve()
+    if target.suffix.lower() != ".html" or target in (ROOT / "index.html", ROOT / "index-ja.html"):
         parser.error("Choose an HTML file other than the source index.html")
     if args.bank and (target.parent == ROOT or ROOT in target.parents):
         parser.error("Store private practice material outside the public source tree")
-    build(target, args.bank.resolve() if args.bank else None)
+    build(target, args.bank.resolve() if args.bank else None, args.lang)
     print(target)

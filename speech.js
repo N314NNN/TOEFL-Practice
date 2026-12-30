@@ -1,7 +1,7 @@
 // Optional on-device playback when a practice item has no recorded track.
 let stopSpeech=()=>{};
 function speechPlayer(){
-  return `<div class="speech">${action('read',icon('play',21),'sound','朗读')}${action('rate','1×','rate','播放速度')}<output role="status"></output></div>`;
+  return `<div class="speech">${action('read',icon('play',21),'sound',tr('朗读'))}${action('rate','1×','rate',tr('播放速度'))}<output role="status"></output></div>`;
 }
 function mountSpeech({u,items}){
   const box=$('.speech'),button=$('.sound',box),speed=$('.rate',box),error=$('output',box);
@@ -11,7 +11,7 @@ function mountSpeech({u,items}){
   function done(){
     playing=false;
     button.innerHTML=icon('play',21);
-    button.setAttribute('aria-label','朗读');
+    button.setAttribute('aria-label',tr('朗读'));
   }
   function cancel(){
     run++;
@@ -22,7 +22,7 @@ function mountSpeech({u,items}){
   function failed(){
     if(!box.isConnected)return;
     done();
-    error.textContent='本地英语语音不可用';
+    error.textContent=tr('本地英语语音不可用');
     if(!$('.script'))box.insertAdjacentHTML('afterend',scriptBox(text));
   }
   function read(){
@@ -34,7 +34,7 @@ function mountSpeech({u,items}){
     const session=++run;
     playing=true;
     button.innerHTML=icon('pause',21);
-    button.setAttribute('aria-label','停止朗读');
+    button.setAttribute('aria-label',tr('停止朗读'));
     const parts=text.split(/\n+/).filter(s=>s.trim());
     function speak(i){
       if(run!==session)return;

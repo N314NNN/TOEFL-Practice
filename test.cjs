@@ -4,14 +4,17 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const read = name => fs.readFileSync(path.join(__dirname,name),"utf8");
-const scripts = [...read("index.html").matchAll(/<script src="([^"]+)"/g)].map(m=>read(m[1]));
+for(const lang of ["zh-CN","ja"]){
+const scripts = [...read(lang==="ja"?"index-ja.html":"index.html").matchAll(/<script src="([^"]+)"/g)].map(m=>read(m[1]));
 let stored;
 const el = {addEventListener(){},querySelectorAll(){return []},querySelector(){return el}};
 const env = {
-  document:el, window:{addEventListener(){},scrollTo(){}}, location:{hash:""},
+  document:{...el,documentElement:{lang}}, window:{addEventListener(){},scrollTo(){}}, location:{hash:""},
   localStorage:{getItem(){return stored},setItem(k,v){stored=v}}, assert, console
 };
 vm.runInNewContext(scripts.join("\n")+`
+  assert.ok(app.innerHTML.includes(isJapanese?'模擬テスト':'套题练习'));
+  assert.ok(app.innerHTML.includes(isJapanese?'サンプル問題':'示例卷'));
   assert.equal(types.length,12);
   assert.equal(qs.size,24);
   for(const tab of Object.keys(names)){
@@ -46,5 +49,6 @@ vm.runInNewContext(scripts.join("\n")+`
   startOver([q]);answers[q.uid]=q.answer;mark(first,[q]);
   assert.equal(mistakes(first).length,0);
   assert.equal(JSON.parse(localStorage.getItem(storageKey)).results[q.uid],true);
-  console.log('PASS: original sample, all task types, grading, retries and persistence');
+  console.log(uiLang,'PASS: original sample, all task types, grading, retries and persistence');
 `,env);
+}

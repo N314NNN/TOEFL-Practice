@@ -23,7 +23,7 @@ const link=(url,body,cls='',name='')=>`<a href="#${url}" class="${cls}"${name?' 
 const route=(key,u)=>'p/'+key+'/'+(u||resume(key)).id;
 const rowLead='<span class="dots"></span>';
 const superTitle='<span class="mark" lang="en">TOEFL <i>iBT</i></span>';
-const names={sets:'套题练习',special:'专项练习',errors:'错题本',record:'练习记录'};
+const names={sets:tr('套题练习'),special:tr('专项练习'),errors:tr('错题本'),record:tr('练习记录')};
 const partNames=Object.keys(sections);
 const count=x=>x?`<span class="numeral">${x}</span>`:'';
 let active=null, release=()=>{},wrongList=[];
@@ -34,9 +34,9 @@ function directory(tab){
   app.innerHTML=`<div class="directory"><h1>${superTitle}</h1><nav class="tabs">${nav}</nav><div class="contents ${tab}">${({sets:setPage,special:taskPage,errors:errorPage,record:logPage})[tab]()}</div></div>`;
 }
 function setPage(){
-  const groups=[...new Set(bank.sets.map(s=>s.group||(s.id.startsWith('T')?'教师版':'学生版')))];
+  const groups=[...new Set(bank.sets.map(s=>s.group||(s.id.startsWith('T')?tr('教师版'):tr('学生版'))))];
   return join(groups,(group,i)=>{
-    const rows=bank.sets.filter(x=>(x.group||(x.id.startsWith('T')?'教师版':'学生版'))===group);
+    const rows=bank.sets.filter(x=>(x.group||(x.id.startsWith('T')?tr('教师版'):tr('学生版')))===group);
     return `<section><h2><span>${['I','II','III','IV'][i]||i+1}</span>${esc(group)}</h2>${join(rows,set=>{
       const all=lists.get(set.id);
       const progress=total(all);
@@ -47,7 +47,7 @@ function setPage(){
           const items=lists.get(set.id+p),state=items.every(done)?'finished':items.some(attempted)?'underway':'';
           return link(route(set.id+p),cn[p],state,set.title+' '+cn[p]);
         })}</div>
-        ${link(route(set.id),icon('right',20),'start',set.title+(started?' 继续':' 开始'))}
+        ${link(route(set.id),icon('right',20),'start',set.title+(' '+(started?tr('继续'):tr('开始'))))}
       </div>`;
     })}</section>`;
   });
@@ -62,14 +62,14 @@ function taskPage(){
 }
 function errorPage(){
   wrongList=units.filter(x=>mistakes(x).length);
-  if(!wrongList.length)return '<p class="empty">暂无错题</p>';
+  if(!wrongList.length)return '<p class="empty">' + tr('暂无错题') + '</p>';
   return join(bank.sets,set=>{
     const list=wrongList.filter(u=>u.set===set);
     return !list.length?'':`<section><h2>${esc(set.title)}</h2>${join(list,u=>link(route('wrong',u),`<span>${esc(u.task)}</span>${rowLead}${count((u.module?'M'+u.module+' · ':'')+mistakes(u).map(number).join(', '))}${icon('right')}`,'taskrow'))}</section>`;
   });
 }
 function logPage(){
-  if(!historyLog.length)return '<p class="empty">暂无记录</p>';
+  if(!historyLog.length)return '<p class="empty">' + tr('暂无记录') + '</p>';
   let prev='';
   return join(historyLog,h=>{
     const u=byId.get(h.unit);if(!u)return '';
@@ -77,7 +77,7 @@ function logPage(){
     const heading=prev!==date?`<h2>${date}</h2>`:'';
     prev=date;
     const n=h.scores.filter(x=>x!==null).length;
-    const score=n?h.scores.filter(Boolean).length+' / '+n:u.part==='S'?'录音':u.kind==='build'?'核对':words(h.values[0])+' words';
+    const score=n?h.scores.filter(Boolean).length+' / '+n:u.part==='S'?tr('录音'):u.kind==='build'?tr('核对'):words(h.values[0])+' words';
     return heading+link('log/'+h.time,`<time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${esc(u.set.title)}<span class="loglabel">${label(u)}</span></span>${rowLead}${count(score)}${icon('right')}`,'taskrow logrow');
   });
 }
@@ -114,11 +114,11 @@ function showUnit(key,list,u,items,h=null,fresh=false){
   active=selected;
   const title=sections[u.part]+(u.module?' · Module '+u.module:'');
   document.title=title+' · '+u.set.title;
-  const fs=document.fullscreenEnabled?action('full',icon(document.fullscreenElement?'shrink':'expand'),'square','全屏'):'';
+  const fs=document.fullscreenEnabled?action('full',icon(document.fullscreenElement?'shrink':'expand'),'square',tr('全屏')):'';
   const pages=total(lists.get(u.set.id+u.part).filter(x=>x.module===u.module)).sum;
-  const grid=h?'':action('grid',`<span>${range(u)} / ${pages}</span>${icon('grid',18)}`,'gridbtn','答题卡');
+  const grid=h?'':action('grid',`<span>${range(u)} / ${pages}</span>${icon('grid',18)}`,'gridbtn',tr('答题卡'));
   const top=`<header class="bar">
-    ${link(back,icon('left',19)+'<span>'+esc(u.set.title)+'</span>','back','返回'+names[back])}
+    ${link(back,icon('left',19)+'<span>'+esc(u.set.title)+'</span>','back',backLabel(names[back]))}
     <div class="running" lang="en">${title}</div><div class="tools">${grid}${fs}</div>
   </header>`;
   let content='';
@@ -148,7 +148,7 @@ function showUnit(key,list,u,items,h=null,fresh=false){
 }
 const heading=text=>`<h1>${esc(text)}</h1>`;
 const tone=flag=>flag===true?'right':flag===false?'wrong':'';
-const symbol=flag=>flag===null?'<span class="manual" lang="zh">原卷答案</span>':icon(flag?'check':'cross',18);
+const symbol=flag=>flag===null?'<span class="manual" lang="' + uiLang + '">' + tr('原卷答案') + '</span>':icon(flag?'check':'cross',18);
 function update(uid,v){
   if(active?.fresh){
     startOver(active.items);active.fresh=false;active.val=answers;
@@ -164,16 +164,16 @@ function navBar(s,back){
   const {key,u,items,index,list,locked,h,scores}=s;
   const scored=items.filter(q=>scores[q.uid]!=null);
   const summary=locked&&scored.length?`<span class="score">${scored.filter(q=>scores[q.uid]).length} / ${scored.length}</span>`:'';
-  const pdf=locked&&u.set.pdf&&u.page?`<a class="pdf" href="${esc(encodeURI(u.set.pdf))}#page=${u.page}" target="_blank" rel="noopener" aria-label="原卷第 ${u.page} 页">${icon('pdf',17)}<span>p. ${u.page}</span></a>`:'';
-  const prev=index>0?link(route(key,list[index-1]),icon('left',16)+'上一页','prev'):'';
-  let next=index>=0&&index<list.length-1?link(route(key,list[index+1]),'下一页'+icon('right',16),locked?'primary':'next'):link(back,'返回目录',locked?'primary':'next');
+  const pdf=locked&&u.set.pdf&&u.page?`<a class="pdf" href="${esc(encodeURI(u.set.pdf))}#page=${u.page}" target="_blank" rel="noopener" aria-label="${pageLabel(u.page)}">${icon('pdf',17)}<span>p. ${u.page}</span></a>`:'';
+  const prev=index>0?link(route(key,list[index-1]),icon('left',16)+tr('上一页'),'prev'):'';
+  let next=index>=0&&index<list.length-1?link(route(key,list[index+1]),tr('下一页')+icon('right',16),locked?'primary':'next'):link(back,tr('返回目录'),locked?'primary':'next');
   let btn='';
   if(h){
-    next=link(route(u.set.id+u.part,u),'原题'+icon('right',16),'primary');
+    next=link(route(u.set.id+u.part,u),tr('原题')+icon('right',16),'primary');
   }else if(locked&&u.part!=='S'){
-    btn=action('retry','重做','plain');
+    btn=action('retry',tr('重做'),'plain');
   }else if(!locked&&u.part!=='S'){
-    btn=`<button type="button" class="primary" data-do="submit"${canSubmit(s)?'':' disabled'}>提交</button>`;
+    btn=`<button type="button" class="primary" data-do="submit"${canSubmit(s)?'':' disabled'}>${tr('提交')}</button>`;
   }
   return `<footer><div>${prev}${pdf}</div><div>${summary}${btn}${next}</div></footer>`;
 }
@@ -228,13 +228,13 @@ function choices({items,u,val,locked,scores}){
   });
 }
 function scriptBox(t,id='transcript'){
-  return `<details class="script" id="${id}"><summary lang="zh-CN">原文 ${icon('down',14)}</summary><p>${esc(t)}</p></details>`;
+  return `<details class="script" id="${id}"><summary lang="${uiLang}">${tr('原文')} ${icon('down',14)}</summary><p>${esc(t)}</p></details>`;
 }
 function player(source){
   if(!source)return speechPlayer();
   const url=esc(encodeURI(source).replaceAll('#','%23').replaceAll('?','%3F'));
-  if(/\.mp4$/i.test(source))return `<video aria-label="题目视频" preload="metadata" controls playsinline src="${url}"></video>`;
-  return `<div class="player"><audio aria-label="题目录音" preload="metadata" src="${url}"></audio>${action('play',icon('play',21),'sound','播放')}<time class="elapsed">00:00</time><input type="range" aria-label="播放进度" value="0" min="0" max="1" step="0.05"><time class="duration">–:–</time>${action('rate','1×','rate','播放速度')}</div>`;
+  if(/\.mp4$/i.test(source))return `<video aria-label="${tr('题目视频')}" preload="metadata" controls playsinline src="${url}"></video>`;
+  return `<div class="player"><audio aria-label="${tr('题目录音')}" preload="metadata" src="${url}"></audio>${action('play',icon('play',21),'sound',tr('播放'))}<time class="elapsed">00:00</time><input type="range" aria-label="${tr('播放进度')}" value="0" min="0" max="1" step="0.05"><time class="duration">–:–</time>${action('rate','1×','rate',tr('播放速度'))}</div>`;
 }
 function mountMedia(){
   if($('.speech'))mountSpeech(active);
@@ -242,13 +242,13 @@ function mountMedia(){
     const a=$('audio',box),bar=$('input',box),btn=$('.sound',box),rate=$('.rate',box);
     function repaint(){
       const on=!a.paused;
-      btn.innerHTML=icon(on?'pause':'play',21);btn.setAttribute('aria-label',on?'暂停':'播放');
+      btn.innerHTML=icon(on?'pause':'play',21);btn.setAttribute('aria-label',on?tr('暂停'):tr('播放'));
       if(!isFinite(a.duration))return;
       bar.max=a.duration;bar.value=a.currentTime;
       $('.duration',box).textContent=timeFmt(Math.ceil(a.duration));
       $('.elapsed',box).textContent=timeFmt(Math.floor(a.currentTime));
     }
-    function failure(){btn.disabled=true;$('.duration',box).textContent='无法播放'}
+    function failure(){btn.disabled=true;$('.duration',box).textContent=tr('无法播放')}
     a.onloadedmetadata=a.ondurationchange=a.onplay=a.onpause=a.onended=repaint;
     a.ontimeupdate=()=>{bar.value=a.currentTime;$('.elapsed',box).textContent=timeFmt(Math.floor(a.currentTime))};
     a.onerror=failure;
@@ -272,7 +272,7 @@ function listening(s){
 }
 function speaking({u,items,locked,h}){
   const q=items[0],scene=u.src.scenario.replace(/\s*(?:Listen to (?:your|the) |The researcher will ask )[\s\S]*/i,'');
-  return `<div class="speakingTask">${heading(u.task)}<p>${esc(scene)}</p>${player(q.media)}<div id="voice" lang="zh-CN"></div>${locked?scriptBox(q.text,'speechText'):''}</div>`;
+  return `<div class="speakingTask">${heading(u.task)}<p>${esc(scene)}</p>${player(q.media)}<div id="voice" lang="${uiLang}"></div>${locked?scriptBox(q.text,'speechText'):''}</div>`;
 }
 function words(t){return (String(t||'').trim().match(/\S+/g)||[]).length}
 function essay({u,items,locked,val}){
@@ -284,10 +284,10 @@ function essay({u,items,locked,val}){
   }else{
     topic=`<p>${esc(q.class)}</p><h3>${esc(q.professor)}</h3><p>${esc(q.topic)}</p><h3>Student 1</h3><p>${esc(q.student1)}</p><h3>Student 2</h3><p>${esc(q.student2)}</p>`;
   }
-  const timer=locked?'':`<div class="clock">${action('time',icon('play',16),'clockBtn','计时')}<time>${timeFmt(q.minutes*60)}</time>${action('reset',icon('reset',15),'resetClock','计时复位')}</div>`;
+  const timer=locked?'':`<div class="clock">${action('time',icon('play',16),'clockBtn',tr('计时'))}<time>${timeFmt(q.minutes*60)}</time>${action('reset',icon('reset',15),'resetClock',tr('计时复位'))}</div>`;
   const wordcount=words(v);
   return `<div class="split"><section class="source">${heading(u.task)}${topic}</section><section class="writer">
-    <div class="wordbar">${timer}<span id="count">${wordcount} word${wordcount===1?'':'s'}</span>${action('download',icon('save',17),'download','导出作文')}</div>
+    <div class="wordbar">${timer}<span id="count">${wordcount} word${wordcount===1?'':'s'}</span>${action('download',icon('save',17),'download',tr('导出作文'))}</div>
     ${fields}<textarea id="composition" aria-label="${esc(q.task)}" spellcheck="false" autocorrect="off" autocapitalize="none" ${locked?'readonly':''}>${esc(v)}</textarea></section></div>`;
 }
 function mountWriter(q){
@@ -296,7 +296,7 @@ function mountWriter(q){
   let end=0,handle;
   function draw(){
     const n=get();timer.textContent=timeFmt(n);timer.classList.toggle('wrong',!n);
-    start.innerHTML=icon(end?'pause':'play',16);start.setAttribute('aria-label',end?'暂停':'开始计时');
+    start.innerHTML=icon(end?'pause':'play',16);start.setAttribute('aria-label',end?tr('暂停'):tr('开始计时'));
     start.disabled=n===0;
   }
   function stop(){clearInterval(handle);end=0;draw();save()}
@@ -327,7 +327,7 @@ function showIndex(s){
     const linkHTML=link(route(s.key,u),`<span>${range(u)}</span><span>${esc(u.task)}</span>${state?icon(state==='wrong'?'cross':'check',16):attempted(u)?'<i>·</i>':''}`,'entry '+state+(s.u===u?' current':''));
     return (newGroup?`<h3>${group}</h3>`:'')+linkHTML;
   });
-  dialog.innerHTML=`<div class="dialoghead"><strong>答题卡</strong>${action('close',icon('cross'),'square','关闭')}</div><div class="entries">${rows}</div>`;
+  dialog.innerHTML=`<div class="dialoghead"><strong>${tr('答题卡')}</strong>${action('close',icon('cross'),'square',tr('关闭'))}</div><div class="entries">${rows}</div>`;
   dialog.showModal();
   $('.current',dialog)?.scrollIntoView({block:'center'});
 }
@@ -366,7 +366,7 @@ dialog.addEventListener('click',e=>{
 });
 document.addEventListener('fullscreenchange',()=>{
   const b=$('[data-do=full]');
-  if(b){b.innerHTML=icon(document.fullscreenElement?'shrink':'expand');b.setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏')}
+  if(b){b.innerHTML=icon(document.fullscreenElement?'shrink':'expand');b.setAttribute('aria-label',document.fullscreenElement?tr('退出全屏'):tr('全屏'))}
 });
 app.addEventListener('change',e=>{
   const field=e.target;

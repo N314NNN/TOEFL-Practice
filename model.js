@@ -1,6 +1,6 @@
 const types=Object.keys(bank.item_counts);
 const sections={R:'Reading',L:'Listening',W:'Writing',S:'Speaking'};
-const cn={R:'阅读',L:'听力',W:'写作',S:'口语'};
+const cn={R:tr('阅读'),L:tr('听力'),W:tr('写作'),S:tr('口语')};
 const units=[], byId=new Map(), lists=new Map(), qs=new Map();
 for(const set of bank.sets){
   function add(part,kind,src,items,module=0){
@@ -38,7 +38,7 @@ function save(){
   catch{volatile=true}
   if(volatile && !document.querySelector('#storageError')){
     const err=document.createElement('div');
-    err.id='storageError';err.setAttribute('role','alert');err.textContent='浏览器存储不可用';
+    err.id='storageError';err.setAttribute('role','alert');err.textContent=tr('浏览器存储不可用');
     document.body.prepend(err);
   }
 }
