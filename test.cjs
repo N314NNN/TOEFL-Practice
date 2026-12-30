@@ -16,9 +16,19 @@ vm.runInNewContext(scripts.join("\n")+`
   assert.ok(app.innerHTML.includes(isJapanese?'模擬テスト':'套题练习'));
   assert.ok(app.innerHTML.includes(isJapanese?'オリジナル模試':'原创模拟卷'));
   assert.equal(types.length,12);
-  assert.equal(qs.size,97);
-  assert.equal(units.length,54);
-  for(const [key,n] of Object.entries({S1R:40,S1L:34,S1W:12,S1S:11})){assert.equal(total(lists.get(key)).sum,n)}
+  assert.equal(bank.sets.length,7);
+  assert.equal(qs.size,679);
+  assert.equal(units.length,378);
+  for(const set of bank.sets){
+    assert.ok(app.innerHTML.includes(set.name));
+    assert.equal(total(lists.get(set.id)).sum,97);
+    for(const [part,n] of Object.entries({R:40,L:34,W:12,S:11})){
+      assert.equal(total(lists.get(set.id+part)).sum,n);
+    }
+    assert.deepEqual(set.listening.map(m=>m.responses.length+m.groups.reduce((a,g)=>a+g.questions.length,0)),[18,16]);
+    assert.ok(set.speaking.repeat.questions.every(q=>[8,10,12].includes(q.seconds)));
+    assert.ok(set.speaking.interview.questions.every(q=>q.seconds===45));
+  }
   for(const tab of Object.keys(names)){
     directory(tab);
     assert.ok(!app.innerHTML.includes('undefined'));
@@ -55,13 +65,14 @@ vm.runInNewContext(scripts.join("\n")+`
     mark(u,u.items);
     assert.ok(done(u));
   }
-  assert.equal(total(units).right,84);
+  assert.equal(total(units).right,588);
+  for(const set of bank.sets) assert.equal(total(lists.get(set.id)).right,84);
   const first=units[0],q=first.items[0];
   startOver([q]);answers[q.uid]='xxx';mark(first,[q]);
   assert.equal(mistakes(first).length,1);
   startOver([q]);answers[q.uid]=q.answer;mark(first,[q]);
   assert.equal(mistakes(first).length,0);
   assert.equal(JSON.parse(localStorage.getItem(storageKey)).results[q.uid],true);
-  console.log(uiLang,'PASS: mock test, all task types, grading, retries and persistence');
+  console.log(uiLang,'PASS: seven tests, all task types, grading, retries and persistence');
 `,env);
 }

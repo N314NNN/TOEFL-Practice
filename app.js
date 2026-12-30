@@ -143,7 +143,7 @@ function showUnit(key,list,u,items,h=null,fresh=false){
         if(!$('.script'))$('.speakingTask').insertAdjacentHTML('beforeend',scriptBox(q.text,'speechText'));
         if(!$('.notes'))$('.exercise').insertAdjacentHTML('beforeend',reviewNotes([q]));
       }
-    },u.kind==='interview'?45:0,val[q.uid],!!h);
+    },q.seconds??(u.kind==='interview'?45:0),val[q.uid],!!h);
   }
   mountMedia();
   save();
