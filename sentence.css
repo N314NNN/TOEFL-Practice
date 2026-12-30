@@ -1,0 +1,85 @@
+.snt-task {
+  max-width: 46rem;
+  margin-inline: auto;
+  font-family: var(--serif);
+  font-size: clamp(1.12rem, 1rem + .42vw, 1.35rem);
+  color: var(--ink);
+}
+.snt-task .snt-question {
+  margin: 0 0 1.25em;
+  font: inherit;
+  font-size: 1.12em;
+  line-height: 1.45;
+}
+.snt-line { line-height: 2.4; }
+.snt-group { white-space: nowrap; }
+.snt-task .snt-slot,
+.snt-task .snt-tile,
+.snt-task .snt-drag {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: .22em .36em;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.38;
+  letter-spacing: normal;
+  text-align: center;
+  vertical-align: baseline;
+}
+.snt-task .snt-slot {
+  min-width: 3.1em;
+  border-bottom: 1px solid var(--muted);
+}
+.snt-task .snt-slot:empty::before { content: '\00a0'; }
+.snt-task .snt-slot[aria-pressed="true"],
+.snt-task .snt-slot.snt-over {
+  padding-bottom: calc(.22em - 1px);
+  border-bottom: 2px solid var(--accent);
+}
+.snt-task .snt-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .62em .55em;
+  margin-top: 2.1em;
+  font-size: .95em;
+}
+.snt-task .snt-tile,
+.snt-task .snt-drag {
+  padding: .29em .64em;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.snt-task button.snt-slot,
+.snt-task .snt-tile:enabled {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.snt-task .snt-slot.snt-filled,
+.snt-task .snt-tile:enabled { touch-action: none; }
+.snt-task .snt-over { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+@media (hover: hover) {
+  .snt-task .snt-tile:enabled:hover,
+  .snt-task button.snt-slot:hover { border-color: var(--ink); }
+}
+.snt-task .snt-tile:disabled { color: var(--muted); opacity: .45; cursor: default; }
+.snt-task .snt-drag {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--paper);
+  border-color: var(--ink);
+  user-select: none;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - .6em));
+}
+@media (max-width: 550px) {
+  .snt-task .snt-slot { min-width: 2.68em; }
+  .snt-task .snt-pool { margin-top: 1.4em; }
+  .snt-task .snt-tile { min-height: 40px; }
+}
